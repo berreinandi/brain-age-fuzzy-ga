@@ -74,6 +74,8 @@ The current pipeline runs in two environments:
   1. `src/fuzzy/step_m1_handdesigned_fis.m`: hand-designed FIS and its evaluation.
   2. `src/ga/step_m2_genetic_fuzzy.m`: GA (3 seeds) and NSGA-II.
 
+  The MATLAB scripts currently read and write files in the working folder. Copy `results/tables/predictions.csv` and the files in `src/fuzzy/` and `src/ga/` into one folder, then run step M1 and step M2 there. `src/fuzzy/regenerate_figures.m` redraws the four fuzzy/GA figures from the saved results. In the final version the paths will be relative to the repository root.
+
 `run_all.sh` will run the full pipeline with one command in the final version. The Python steps are being moved from the notebook into `src/`.
 
 ## Data

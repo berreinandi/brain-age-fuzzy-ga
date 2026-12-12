@@ -1,0 +1,56 @@
+[System]
+Name='fis_ga_best'
+Type='mamdani'
+Version=2.0
+NumInputs=3
+NumOutputs=1
+NumRules=10
+AndMethod='min'
+OrMethod='max'
+ImpMethod='min'
+AggMethod='max'
+DefuzzMethod='centroid'
+
+[Input1]
+Name='scarcity'
+Range=[0 1]
+NumMFs=3
+MF1='low':'trimf',[-1 0 0.140532287746945]
+MF2='medium':'trimf',[0.0844920427216412 0.140532287746945 0.812262095538963]
+MF3='high':'trimf',[0.140532287746945 1 2]
+
+[Input2]
+Name='disagreement'
+Range=[0 1]
+NumMFs=3
+MF1='low':'trimf',[-1 0 0.931018632263959]
+MF2='medium':'trimf',[0.862967091626788 0.931018632263959 0.934959167980297]
+MF3='high':'trimf',[0.931018632263959 1 2]
+
+[Input3]
+Name='intra'
+Range=[0 1]
+NumMFs=3
+MF1='low':'trimf',[-1 0 0.809845609011181]
+MF2='medium':'trimf',[0.576322698919782 0.809845609011181 0.87783855257518]
+MF3='high':'trimf',[0.809845609011181 1 2]
+
+[Output1]
+Name='confidence'
+Range=[0 1]
+NumMFs=3
+MF1='low':'trimf',[-0.5 0 0.5]
+MF2='medium':'trimf',[0 0.5 1]
+MF3='high':'trimf',[0.5 1 1.5]
+
+[Rules]
+3 0 0, 1 (0.624175741440162) : 1
+1 1 1, 3 (0.767926571339395) : 1
+1 1 0, 3 (0.0740252631268646) : 1
+2 1 0, 2 (0.0284947771911707) : 1
+0 3 0, 1 (0.368162069447842) : 1
+2 2 0, 2 (0.886629604825966) : 1
+1 2 0, 2 (0.479499219619396) : 1
+0 3 3, 1 (0.19197823816824) : 1
+2 0 3, 1 (0.510375619069595) : 1
+1 0 2, 2 (0.783818342849004) : 1

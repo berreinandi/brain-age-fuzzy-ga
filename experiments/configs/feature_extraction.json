@@ -1,0 +1,7 @@
+{
+  "model": "facebook/dinov2-base",
+  "transformers": "5.24.0",
+  "torch": "2.14.1+cu130",
+  "feature": "concat(CLS, mean patch tokens)",
+  "input_size": 224
+}

@@ -1,0 +1,7 @@
+Row,AURC_train,AURC_val,GainPct_train,GainPct_val
+Scarcity only,5.173,5.427,23.4,31.1
+Hand-designed FIS,5.665,5.265,8.9,35.5
+GA-A seed 1,5.009,5.189,28.2,37.6
+GA-A seed 2,5.015,5.233,28,36.4
+GA-A seed 3,4.98,5.202,29,37.2
+GA-B best AURC,5.085,5.106,26,39.9

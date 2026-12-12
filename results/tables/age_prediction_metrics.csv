@@ -1,0 +1,13 @@
+split,model,MAE,r
+train,T1 only,6.3021,0.9011
+train,T2 only,6.9217,0.8899
+train,PD only,7.8733,0.862
+train,T1+T2+PD,5.9706,0.9107
+val,T1 only,6.493,0.9004
+val,T2 only,7.5744,0.8831
+val,PD only,7.6669,0.8837
+val,T1+T2+PD,6.5572,0.9123
+test,T1 only,7.0721,0.8902
+test,T2 only,6.4217,0.8895
+test,PD only,7.5978,0.8882
+test,T1+T2+PD,6.2026,0.9082
