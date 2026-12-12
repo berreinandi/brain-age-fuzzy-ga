@@ -1,0 +1,25 @@
+# Raw and large processed data (see data_source.md)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/slices/
+*.nii
+*.nii.gz
+*.tar
+*.npz
+
+# Model weights and caches
+models/weights/*
+!models/weights/.gitkeep
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# MATLAB
+*.asv
+workspace_session.mat
+slprj/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

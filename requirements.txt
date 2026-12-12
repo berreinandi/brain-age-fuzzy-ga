@@ -1,0 +1,11 @@
+# Python environment used in Google Colab (December 2026)
+torch==2.14.1
+transformers==5.24.0
+nibabel
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+xlrd          # reads IXI.xls
+# MATLAB side (not pip-installable): Fuzzy Logic Toolbox, Global Optimization Toolbox
