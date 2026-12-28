@@ -26,6 +26,9 @@ Prediction:
 Leave-one-modality-out check (how much the brain age moves if one modality is dropped):
 {stability}
 
+Signals the fuzzy system rated MEDIUM or HIGH (the only possible causes): {elevated}
+Signals rated LOW (NOT causes; do not mention them as problems): {low}
+
 Background facts:
 - Low "train_density" means few training subjects near this age, so the model is unreliable there.
 - High "modality_disagreement" means T1, T2 and PD give different ages.
@@ -37,7 +40,34 @@ Choose exactly one decision:
 - ABSTAIN: the estimate is too unreliable; do not report a brain age gap.
 
 Answer ONLY with JSON on one line, no other text:
-{{"decision": "ACCEPT|FLAG|ABSTAIN", "reason": "<one short sentence naming the main cause>"}}"""
+{{"decision": "ACCEPT|FLAG|ABSTAIN", "reason": "<one short sentence naming the main cause, chosen only from the MEDIUM/HIGH signals>"}}"""
+
+SIGNAL_TEXT = {"scarcity": "training data scarcity", "disagreement": "modality disagreement",
+               "intra": "slice spread within a modality"}
+# Words that show which signal an explanation talks about (used to check faithfulness)
+SIGNAL_KEYWORDS = {
+    "scarcity": ["scarc", "training data", "training subject", "few subject", "density", "sparse", "underrepresent", "rare age"],
+    "disagreement": ["disagree", "modalit", "inconsisten", "conflict", "t1", "t2", "pd "],
+    "intra": ["intra", "slice", "within-modal", "within modal", "spread"],
+}
+
+
+def elevated_signals(prediction):
+    return [k for k, v in prediction["reasons"].items() if v["level"] in ("medium", "high")]
+
+
+def check_faithfulness(reason, elevated):
+    """Which signals the LLM's reason mentions, and whether all of them are truly elevated.
+    'Faithful' = it names at least one elevated signal and no signal that the fuzzy system rated low."""
+    text = (reason or "").lower()
+    mentioned = [s for s, kws in SIGNAL_KEYWORDS.items() if any(k in text for k in kws)]
+    # "slice spread within a modality" would also hit the disagreement keyword 'modalit': resolve that case
+    if "intra" in mentioned and "disagreement" in mentioned and not any(
+            k in text for k in ["disagree", "inconsisten", "conflict", "between modal", "across modal"]):
+        mentioned.remove("disagreement")
+    unfaithful = [s for s in mentioned if s not in elevated]
+    return {"mentioned": mentioned, "unsupported": unfaithful,
+            "faithful": bool(mentioned) and not unfaithful}
 
 
 class AgentState(TypedDict, total=False):
@@ -47,6 +77,7 @@ class AgentState(TypedDict, total=False):
     decision: str
     reason: str
     llm_raw: Optional[str]
+    faithfulness: dict
     report: str
     steps: list
 
@@ -84,9 +115,14 @@ def build_agent(tools, llm):
     def investigate(state: AgentState) -> AgentState:
         stab = tools.check_stability(state["subject_id"])
         pred = {k: v for k, v in state["prediction"].items() if k not in ("low_confidence",)}
-        raw = llm(PROMPT.format(prediction=json.dumps(pred), stability=json.dumps(stab)))
+        elev = elevated_signals(state["prediction"])
+        low = [s for s in SIGNAL_TEXT if s not in elev]
+        raw = llm(PROMPT.format(prediction=json.dumps(pred), stability=json.dumps(stab),
+                                elevated=", ".join(SIGNAL_TEXT[s] for s in elev) or "none",
+                                low=", ".join(SIGNAL_TEXT[s] for s in low) or "none"))
         decision, reason = parse_decision(raw)
         return {"stability": stab, "decision": decision, "reason": reason, "llm_raw": raw,
+                "faithfulness": check_faithfulness(reason, elev),
                 "steps": state["steps"] + ["check_stability", "llm_decide"]}
 
     def report(state: AgentState) -> AgentState:
