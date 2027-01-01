@@ -5,6 +5,7 @@ Later runs: loads the 4-bit copy from Drive, so nothing is downloaded again.
 """
 import os
 import time
+import zlib
 
 import torch
 from transformers import AutoProcessor, BitsAndBytesConfig
@@ -47,7 +48,10 @@ def make_llm(processor, model, max_new_tokens=100, temperature=None, seed=None):
         if temperature is not None:
             kw["temperature"] = temperature
             if seed is not None:
-                torch.manual_seed(seed)
+                # Per-case seed derived from the run seed AND the prompt: cases are independent of each other
+                # (re-seeding with the same number before every call made all cases share one random draw),
+                # and the same run seed still reproduces the same answers.
+                torch.manual_seed((seed * 1_000_003 + zlib.crc32(prompt.encode())) % (2**31 - 1))
         out = model.generate(**inp, **kw)
         return processor.decode(out[0][inp["input_ids"].shape[-1]:], skip_special_tokens=True)
     return llm
